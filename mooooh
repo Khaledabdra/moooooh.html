@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>موقع خالد الشخصي</title>
+    <meta name="description" content="موقع خالد الشخصي للدردشة وتحميل التطبيقات">
+    <meta name="author" content="خالد">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💎</text></svg>">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fed7aa, #f97316);
+            min-height: 100vh;
+            direction: rtl;
+        }
+
+        .header {
+            background: #f97316;
+            color: white;
+            padding: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .points {
+            background: #ea580c;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .diamond {
+            color: #fbbf24;
+            font-size: 1.2rem;
+        }
+
+        .btn {
+            background: white;
+            color: #f97316;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #f3f4f6;
+            transform: translateY(-1px);
+        }
+
+        .btn-orange {
+            background: #f97316;
+            color: white;
+        }
+
+        .btn-orange:hover {
+            background: #ea580c;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .welcome {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .welcome h1 {
+            color: #f97316;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome p {
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 2rem;
+        }
+
+        .tabs {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .tab-list {
+            display: flex;
+            background: #f8fafc;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-weight: bold;
+            color: #64748b;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: #f97316;
+            color: white;
+        }
+
+        .tab-content {
+            padding: 2rem;
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .chat-container {
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            max-height: 300px;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            background: #f8fafc;
+            border-radius: 8px;
+            border-right: 3px solid #f97316;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .message-sender {
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+
+        .message-content {
+            color: #374151;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 5px;
+            text-align: right;
+        }
+
+        .emoji-picker {
+            position: relative;
+        }
+
+        .emoji-grid {
+            position: absolute;
+            bottom: 100%;
+            right: 0;
+            background: white;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 0.5rem;
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 0.25rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: none;
+            z-index: 100;
+        }
+
+        .emoji-grid.show {
+            display: grid;
+        }
+
+        .emoji-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.25rem;
+            border-radius: 4px;
+        }
+
+        .emoji-btn:hover {
+            background: #f3f4f6;
+        }
+
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .app-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+
+        .app-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .app-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .app-icon {
+            font-size: 2rem;
+        }
+
+        .app-info h3 {
+            color: #1f2937;
+            margin-bottom: 0.25rem;
+        }
+
+        .app-info p {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        .app-details {
+            margin-bottom: 1rem;
+        }
+
+        .app-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+            height: fit-content;
+        }
+
+        .top-users h3 {
+            color: #f97316;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .user-rank {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-rank:first-child {
+            background: linear-gradient(135deg, #fef3c7, #f59e0b);
+            border: 2px solid #f59e0b;
+        }
+
+        .user-rank:nth-child(2) {
+            background: linear-gradient(135deg, #e5e7eb, #6b7280);
+            border: 2px solid #6b7280;
+        }
+
+        .user-rank:nth-child(3) {
+            background: linear-gradient(135deg, #fed7aa, #ea580c);
+            border: 2px solid #ea580c;
+        }
+
+        .rank-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .rank-badge {
+            background: #f97316;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .user-name {
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .user-points {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            color: #f97316;
+            font-weight: bold;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+            direction: rtl;
+        }
+
+        .modal-header {
+            text-align: center;
+            color: #f97316;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #374151;
+            font-weight: bold;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 5px;
+            text-align: right;
+        }
+
+        .about-section {
+            line-height: 1.8;
+        }
+
+        .about-section h2 {
+            color: #f97316;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .feature-card {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 8px;
+            border-right: 4px solid #f97316;
+        }
+
+        .feature-card h4 {
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-card p {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        .trust-box {
+            background: linear-gradient(135deg, #fed7aa, #f97316);
+            padding: 1.5rem;
+            border-radius: 8px;
+            color: white;
+            text-align: center;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .cooldown {
+            background: #6b7280 !important;
+            cursor: not-allowed !important;
+        }
+
+        .no-apps {
+            text-align: center;
+            padding: 4rem;
+            color: #6b7280;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #6b7280;
+        }
+
+        .cooldown-timer {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .welcome h1 {
+                font-size: 1.8rem;
+            }
+            
+            .apps-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .user-info {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">💎 موقع خالد الشخصي</div>
+            <div class="user-info" id="userInfo">
+                <button class="btn" onclick="showAuthModal()">تسجيل الدخول</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="welcome">
+            <h1>أهلاً وسهلاً بكم في موقع خالد الشخصي</h1>
+            <p>منصتكم المفضلة للدردشة وتبادل التطبيقات</p>
+        </div>
+
+        <div class="main-content">
+            <div class="tabs">
+                <div class="tab-list">
+                    <button class="tab-btn active" onclick="showTab('chat')">💬 الدردشة</button>
+                    <button class="tab-btn" onclick="showTab('apps')">📱 التطبيقات</button>
+                    <button class="tab-btn" onclick="showTab('about')">ℹ️ حول الموقع</button>
+                </div>
+
+                <div class="tab-content">
+                    <!-- Chat Tab -->
+                    <div id="chat-panel" class="tab-panel active">
+                        <div id="chat-container" class="chat-container">
+                            <div id="auth-required">
+                                <div class="empty-state">
+                                    <div style="font-size: 3rem; margin-bottom: 1rem;">💬</div>
+                                    <p>يجب تسجيل الدخول للمشاركة في الدردشة العامة</p>
+                                </div>
+                            </div>
+                            <div id="chat-active" class="hidden">
+                                <h3 style="color: #f97316; margin-bottom: 1rem;">💬 الدردشة العامة</h3>
+                                <div id="messages" class="messages">
+                                    <div class="empty-state">
+                                        <p>لا توجد رسائل بعد. كن أول من يبدأ المحادثة!</p>
+                                    </div>
+                                </div>
+                                <div class="chat-input">
+                                    <div class="emoji-picker">
+                                        <button class="btn" onclick="toggleEmojiPicker()">😀</button>
+                                        <div id="emojiGrid" class="emoji-grid"></div>
+                                    </div>
+                                    <input type="text" id="messageInput" class="input" placeholder="اكتب رسالتك هنا..." onkeypress="handleEnterKey(event)" maxlength="500">
+                                    <button id="sendBtn" class="btn btn-orange" onclick="sendMessage()">إرسال</button>
+                                </div>
+                                <div id="cooldownTimer" class="cooldown-timer" style="display: none;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Apps Tab -->
+                    <div id="apps-panel" class="tab-panel">
+                        <div id="apps-auth-required">
+                            <div class="empty-state">
+                                <div style="font-size: 3rem; margin-bottom: 1rem;">📱</div>
+                                <p>يجب تسجيل الدخول لعرض وتحميل التطبيقات</p>
+                            </div>
+                        </div>
+                        <div id="apps-active" class="hidden">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+                                <h2 style="color: #f97316;">📱 قسم التطبيقات</h2>
+                                <button class="btn btn-orange" onclick="showUploadModal()">⬆️ رفع تطبيق</button>
+                            </div>
+                            <div id="appsGrid" class="apps-grid">
+                                <div class="no-apps">
+                                    <div style="font-size: 3rem; margin-bottom: 1rem;">📱</div>
+                                    <p>لا توجد تطبيقات متاحة حالياً</p>
+                                    <p style="margin-top: 1rem; font-size: 0.875rem;">كن أول من يرفع تطبيقاً مفيداً!</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- About Tab -->
+                    <div id="about-panel" class="tab-panel">
+                        <div class="about-section">
+                            <h2>حول الموقع ومصداقيته</h2>
+                            
+                            <div class="feature-grid">
+                                <div class="feature-card">
+                               <h4>👥 مجتمع آمن وموثوق</h4>
+                                    <p>جميع المستخدمين مسجلين بحسابات جيميل حقيقية، مما يضمن التفاعل الآمن والمسؤول</p>
+                                </div>
+                                
+                                <div class="feature-card">
+                                    <h4>⭐ نظام النقاط العادل</h4>
+                                    <p>نظام نقاط شفاف يكافئ المشاركة الإيجابية ويشجع على التفاعل المفيد</p>
+                                </div>
+                                
+                                <div class="feature-card">
+                               <h4>🏆 محتوى مراقب وآمن</h4>
+                                    <p>جميع التطبيقات والمحتوى يتم مراجعته لضمان الأمان والجودة</p>
+                                </div>
+                                
+                                <div class="feature-card">
+                                    <h4>🛡️ حماية البيانات</h4>
+                                    <p>نحرص على حماية بياناتكم الشخصية ونلتزم بأعلى معايير الأمان</p>
+                                </div>
+                            </div>
+
+                            <div class="trust-box">
+                                <h3>تعهدنا لكم</h3>
+                                <p>نحن ملتزمون ببناء منصة تخدم المجتمع وتوفر بيئة آمنة ومفيدة للتواصل وتبادل المعرفة. مصداقيتنا تأتي من شفافيتنا والتزامنا بخدمة مستخدمينا بأفضل شكل ممكن. نرحب بآرائكم ومقترحاتكم لتطوير الموقع باستمرار.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="top-users">
+                    <h3>👑 أكثر 3 مشاركين</h3>
+                    <div id="topUsers">
+                        <div class="empty-state">
+                            <p>لا توجد بيانات حالياً</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="modal" onclick="hideModalOnOutsideClick(event, 'authModal')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">تسجيل الدخول</div>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="email">البريد الإلكتروني (جيميل)</label>
+                    <input type="email" id="email" placeholder="example@gmail.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="username">اسم المستخدم (3 أحرف على الأقل)</label>
+                    <input type="text" id="username" placeholder="اختر اسم مستخدم" required minlength="3" maxlength="20">
+                </div>
+                <button type="submit" class="btn btn-orange" style="width: 100%;">تسجيل الدخول</button>
+                <button type="button" class="btn" style="width: 100%; margin-top: 0.5rem;" onclick="hideAuthModal()">إلغاء</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Upload App Modal -->
+    <div id="uploadModal" class="modal" onclick="hideModalOnOutsideClick(event, 'uploadModal')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">رفع تطبيق جديد</div>
+            <form onsubmit="handleAppUpload(event)">
+                <div class="form-group">
+                    <label for="appName">اسم التطبيق</label>
+                    <input type="text" id="appName" placeholder="اسم التطبيق" required maxlength="50">
+                </div>
+                <div class="form-group">
+                    <label for="appDescription">وصف التطبيق</label>
+                    <textarea id="appDescription" placeholder="وصف مختصر للتطبيق" required maxlength="200" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="appUrl">رابط التحميل</label>
+                    <input type="url" id="appUrl" placeholder="https://example.com/app.apk" required>
+                </div>
+                <div class="form-group">
+                    <label for="appSize">حجم التطبيق</label>
+                    <input type="text" id="appSize" placeholder="مثال: 25 MB" maxlength="20">
+                </div>
+                <div class="form-group">
+                    <label for="appVersion">الإصدار</label>
+                    <input type="text" id="appVersion" placeholder="مثال: 1.0.0" maxlength="20">
+                </div>
+                <button type="submit" class="btn btn-orange" style="width: 100%;">رفع التطبيق</button>
+                <button type="button" class="btn" style="width: 100%; margin-top: 0.5rem;" onclick="hideUploadModal()">إلغاء</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentUser = null;
+        let messages = JSON.parse(localStorage.getItem('khalid-messages') || '[]');
+        let apps = JSON.parse(localStorage.getItem('khalid-apps') || '[]');
+        let onlineUsers = JSON.parse(localStorage.getItem('khalid-online-users') || '[]');
+        let lastMessageTime = 0;
+        let pointsInterval = null;
+        let cooldownInterval = null;
+
+        const emojis = ['😀', '😂', '😍', '😎', '👍', '🎉', '🔥', '💯', '😢', '😮', '😡', '🤔', '👌', '🙏'];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUser();
+            updateUI();
+            setupEmojiPicker();
+            startPointsSystem();
+            setInterval(updateTopUsers, 5000);
+            setInterval(cleanOldMessages, 300000);
+        });
+
+        // Utility functions
+        function formatTime(date) {
+            const now = new Date();
+            const messageDate = new Date(date);
+            const diffInMinutes = Math.floor((now - messageDate) / (1000 * 60));
+            
+            if (diffInMinutes < 1) return 'الآن';
+            if (diffInMinutes < 60) return diffInMinutes + ' د';
+            if (diffInMinutes < 1440) return Math.floor(diffInMinutes / 60) + ' س';
+            return messageDate.toLocaleDateString('ar-SA');
+        }
+
+        function hideModalOnOutsideClick(event, modalId) {
+            if (event.target.id === modalId) {
+                document.getElementById(modalId).classList.remove('show');
+            }
+        }
+
+        function cleanOldMessages() {
+            const oneDayAgo = Date.now() 0 * 60 * 1000);
+            messages = messages.filter(msg => new Date(msg.timestamp).getTime() > oneDayAgo);
+            localStorage.setItem('khalid-messages', JSON.stringify(messages));
+            if (currentUser) updateMessages();
+        }
+
+        // Authentication functions
+        function loadUser() {
+            const savedUser = localStorage.getItem('khalid-user');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                currentUser.lastActivity = new Date();
+                updateUserOnlineStatus();
+            }
+        }
+
+        function showAuthModal() {
+            document.getElementById('authModal').classList.add('show');
+        }
+
+        function hideAuthModal() {
+            document.getElementById('authModal').classList.remove('show');
+            document.getElementById('email').value = '';
+            document.getElementById('username').value = '';
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('email').value.trim();
+            const username = document.getElementById('username').value.trim();
+
+            if (!email.endsWith('@gmail.com')) {
+                alert('يجب استخدام بريد جيميل للتسجيل');
+                return;
+            }
+
+            if (username.length < 3) {
+                alert('اسم المستخدم يجب أن يكون 3 أحرف على الأقل');
+                return;
+            }
+
+            const existingUser = onlineUsers.find(u => u.email === email);
+            if (existingUser) {
+                currentUser = existingUser;
+                currentUser.lastActivity = new Date();
+            } else {
+                currentUser = {
+                    id: 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+                    name: username,
+                    email: email,
+                    points: 0,
+                    isOnline: true,
+                    lastActivity: new Date(),
+                    joinedAt: new Date()
+                };
+            }
+
+            localStorage.setItem('khalid-user', JSON.stringify(currentUser));
+            updateUserOnlineStatus();
+            updateUI();
+            hideAuthModal();
+            startPointsSystem();
+            alert('تم تسجيل الدخول بنجاح! 🎉');
+        }
+
+        function logout() {
+            if (currentUser) {
+                onlineUsers = onlineUsers.filter(u => u.id !== currentUser.id);
+                localStorage.setItem('khalid-online-users', JSON.stringify(onlineUsers));
+            }
+            
+            currentUser = null;
+            localStorage.removeItem('khalid-user');
+            
+            if (pointsInterval) {
+                clearInterval(pointsInterval);
+                pointsInterval = null;
+            }
+            
+            if (cooldownInterval) {
+                clearInterval(cooldownInterval);
+                cooldownInterval = null;
+            }
+            
+            updateUI();
+            updateTopUsers();
+            alert('تم تسجيل الخروج بنجاح');
+        }
+
+        function updateUserOnlineStatus() {
+            if (currentUser) {
+                const existingIndex = onlineUsers.findIndex(u => u.email === currentUser.email);
+                if (existingIndex >= 0) {
+                    onlineUsers[existingIndex] = currentUser;
+                } else {
+                    onlineUsers.push(currentUser);
+                }
+                localStorage.setItem('khalid-online-users', JSON.stringify(onlineUsers));
+            }
+        }
+
+        function startPointsSystem() {
+            if (currentUser && !pointsInterval) {
+                pointsInterval = setInterval(() => {
+                    if (currentUser) {
+                        currentUser.points += 0.1;
+                        localStorage.setItem('khalid-user', JSON.stringify(currentUser));
+                        updateUserOnlineStatus();
+                        updateUI();
+                    }
+                }, 60000);
+            }
+        }
+
+        // UI update functions
+        function updateUI() {
+            const userInfo = document.getElementById('userInfo');
+            
+            if (currentUser) {
+                userInfo.innerHTML = '<div class="points"><span class="diamond">💎</
